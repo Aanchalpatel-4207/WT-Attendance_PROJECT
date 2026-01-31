@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Attendance Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #76a6be;
+    }
+
+    h1 {
+      text-align: center;
+      color: rgb(54, 54, 172);
+      margin-bottom: 30px;
+      font-size: 50px;
+    }
+
+    .input-section {
+      margin-bottom: 30px;
+      background: #cce7f0;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .input-section input {
+      padding: 8px;
+      margin: 5px 5px 10px 0;
+    }
+
+    .input-section button {
+      padding: 10px 20px;
+      background: #003366;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .student {
+      padding: 10px;
+      margin: 10px 0;
+      background: rgb(205, 241, 249);
+      border: 1px solid #ccc;
+    }
+
+    .status {
+      font-weight: bold;
+    }
+
+    .buttons {
+      margin-top: 5px;
+    }
+
+    .buttons button {
+      margin-right: 10px;
+    }
+
+    .present {
+      background-color: olivedrab;
+      color: white;
+    }
+
+    .absent {
+      background-color: crimson;
+      color: white;
+    }
+
+    .summary {
+      margin-top: 20px;
+      padding: 10px;
+      background: rgb(130, 225, 246);
+      border: 1px solid #99c;
+    }
+
+    .reset-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #262366;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Student Attendance Tracker</h1>
+
+  <div class="input-section">
+
+    <label>Number of Students: </label>
+    <input type="number" id="studentCount" min="1" placeholder="Enter count">
+    <button onclick="generateStudentList()">Generate Attendance</button>
+  </div>
+
+  <div id="studentList"></div>
+
+   <!-- Displays how many are present/absent and who is absent. -->
+  <div class="summary">
+    <p>Total Present: <span id="presentCount">0</span></p>
+    <p>Total Absent: <span id="absentCount">0</span></p>
+    <p>Absent Students: <span id="absentNames">None</span></p>
+  </div>
+
+  <button class="reset-btn" onclick="resetAttendance()">Reset Attendance</button>
+
+  <script>
+
+    //  Array to store roll numbers (like [1, 2, 3...])
+    let studentRollNo = [];
+    // Array to store attendance status (like ["present", "absent", ...])
+    let attendance = [];
+
+    function generateStudentList() 
+    {
+    // This function runs when the user clicks "Generate Attendance".
+      const count = parseInt(document.getElementById('studentCount').value);
+      const listContainer = document.getElementById('studentList');
+
+      // Resets previous entries
+      listContainer.innerHTML = '';
+      studentRollNo = [];
+      attendance = [];
+
+      // Adds each roll number to the list Sets each student's attendance to "present" by default
+      for (let i = 1; i <= count; i++) 
+      {
+        studentRollNo.push(i);
+        attendance.push("present"); // Default to present
+
+        listContainer.innerHTML += `
+          <div class="student" id="student-${i}">
+            <p>Roll No: <strong>${i}</strong><br><br>Status: <span id="status-${i}" class="status">Present</span></p>
+            <div class="buttons">
+              <button class="present" onclick="markPresent(${i})">Present</button>
+              <button class="absent" onclick="markAbsent(${i})">Absent</button>
+            </div>
+          </div>
+        `;
+      }
+
+      updateSummary();
+    }
+
+    function updateSummary() 
+    {
+        // Counts how many are present/absent
+      let present = 0;
+      let absent = 0;
+      let absentNames = [];
+
+      for (let i = 0; i < attendance.length; i++) {
+        if (attendance[i] === "present") {
+          present++;
+        } else {
+          absent++;
+          absentNames.push(studentRollNo[i]);
+        }
+      }
+
+      document.getElementById("presentCount").innerText = present;
+      document.getElementById("absentCount").innerText = absent;
+      document.getElementById("absentNames").innerText = absentNames.length > 0 ? absentNames.join(", ") : "None";
+    }
+
+    function markPresent(index) 
+    {
+        // These are called when the respective buttons are clicked:
+      const rollIndex = studentRollNo.indexOf(index);
+      if (rollIndex !== -1) {
+        attendance[rollIndex] = "present";
+        document.getElementById("status-" + index).innerText = "Present";
+        updateSummary();
+      }
+    }
+
+    function markAbsent(index) 
+    {
+        // These are called when the respective buttons are clicked:
+      const rollIndex = studentRollNo.indexOf(index);
+      if (rollIndex !== -1) {
+        attendance[rollIndex] = "absent";
+        document.getElementById("status-" + index).innerText = "Absent";
+        updateSummary();
+      }
+    }
+
+    function resetAttendance() 
+    {
+        // Resets all students to "present": 
+      for (let i = 0; i < studentRollNo.length; i++) {
+        attendance[i] = "present";
+        document.getElementById("status-" + studentRollNo[i]).innerText = "Present";
+      }
+      updateSummary();
+    }
+  </script>
+
+</body>
+</html>
